@@ -21,6 +21,7 @@
  */
 
 import { z } from "zod";
+import { YOUTUBE_ID_PATTERN } from "./video.js";
 
 /**
  * Een foto in een artikel — de foto bovenaan het artikel en in de overzichtshero,
@@ -263,7 +264,40 @@ export type ContentBlock =
    * 3 tot 6 kaarten en hooguit één `highlight` is de afspraak; de editor
    * bewaakt het, het schema niet, om dezelfde reden als bij `stat`.
    */
-  | { type: "cards"; label?: string; items: Card[] };
+  | { type: "cards"; label?: string; items: Card[] }
+  /**
+   * Een YouTube-video in de tekst. Sinds v1.9.0.
+   *
+   * `id` is de video-ID van elf tekens, niet de URL: zie `video.ts` voor het
+   * waarom en voor `parseYouTubeUrl`, dat een geplakte link omzet.
+   *
+   * `provider` staat er zodat er later een tweede bron bij kan (Vimeo, een
+   * eigen bestand) zonder een tweede bloktype. Een renderer zet er een
+   * `switch` met `assertNever` op, dan wordt dat een compileerfout en geen
+   * leeg vlak. Maar let op: voor een site die de nieuwe waarde niet kent is het
+   * net zo'n breuk als een onbekend bloktype, dus die volgt dezelfde zes
+   * stappen uit de README.
+   *
+   * `title` is de naam van de video. Hij is de toegankelijke naam van de
+   * speler (het `title` van de iframe, het label van de afspeelknop) en hoort
+   * dus net zo ingevuld te zijn als `alt` bij een afbeelding. Hij staat niet
+   * per se zichtbaar op het scherm.
+   *
+   * `caption` werkt als bij `image`: zichtbaar onderschrift, inline-opmaak mag.
+   * `start` is het beginpunt in seconden, uit een link met `?t=`.
+   *
+   * De sites tonen eerst een stilstaand beeld met een afspeelknop en laden de
+   * speler pas na een klik. Dat houdt de pagina snel en zet geen cookies van
+   * YouTube voor iemand ergens op drukt.
+   */
+  | {
+      type: "video";
+      provider: "youtube";
+      id: string;
+      title: string;
+      caption?: string;
+      start?: number;
+    };
 
 /** Alle bloktypes, als waarde. Handig voor een "+ blok toevoegen"-menu. */
 export const BLOCK_TYPES = [
@@ -282,6 +316,7 @@ export const BLOCK_TYPES = [
   "sources",
   "stat",
   "cards",
+  "video",
 ] as const satisfies readonly ContentBlock["type"][];
 
 // ── zod ──────────────────────────────────────────────────────────────────────
@@ -423,6 +458,18 @@ export const zBlock = z.discriminatedUnion("type", [
     label: z.string().min(1).optional(),
     items: z.array(zCard).min(1),
   }),
+  z.object({
+    type: z.literal("video"),
+    provider: z.literal("youtube"),
+    // Leeg mag (een vers blok in de voorbeeldweergave), maar alleen tekens die
+    // in een YouTube-ID voorkomen: zo kan er via dit veld nooit een pad of
+    // query in de embed-URL terechtkomen, ook niet in een concept. De volle
+    // elf tekens eist `zStrictBlock`.
+    id: z.string().regex(/^[A-Za-z0-9_-]*$/, "geen geldige YouTube-video-ID"),
+    title: z.string(),
+    caption: z.string().min(1).optional(),
+    start: z.number().int().positive().optional(),
+  }),
 ]);
 
 export const zBlocks = z.array(zBlock);
@@ -462,6 +509,25 @@ export const zStrictBlock = zBlock.superRefine((block, ctx) => {
         });
       }
     });
+    return;
+  }
+  if (block.type === "video") {
+    // Een video zonder ID is een leeg vlak met een afspeelknop die niets doet,
+    // en een speler zonder naam is voor een schermlezer "iframe".
+    if (!YOUTUBE_ID_PATTERN.test(block.id)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["id"],
+        message: "video zonder geldige YouTube-ID",
+      });
+    }
+    if (block.title.trim() === "") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["title"],
+        message: "video zonder titel",
+      });
+    }
     return;
   }
   if (block.type !== "table") return;

@@ -31,12 +31,13 @@ wilt geen twee zods in één bundel.
 
 | Module | Inhoud |
 |---|---|
-| `blocks.ts` | `ContentBlock` (15 varianten), `ArticleImage`, `LevelStep`, `Step`, `StatFigure`, `Card`, `zBlock`, `zStrictBlock`, `BLOCK_TYPES`, `assertNever` |
+| `blocks.ts` | `ContentBlock` (16 varianten), `ArticleImage`, `LevelStep`, `Step`, `StatFigure`, `Card`, `zBlock`, `zStrictBlock`, `BLOCK_TYPES`, `assertNever` |
 | `inline.ts` | `parseInline`, `stripInline`, `inlineHrefs`, `isExternalHref` |
 | `walk.ts` | `blockInlineTexts`, `blockPlainTexts`, `blockImages`, `blockHrefs` |
 | `article.ts` | `blogPostSchema()`, `newsArticleSchema()`, `strictContent()`, foutrapportage |
 | `slug.ts` | `slugify`, `isValidSlug`, `uniqueSlug`, `SLUG_PATTERN` |
 | `reading-time.ts` | `estimateReadingMinutes`, `countWords` |
+| `video.ts` | `parseYouTubeUrl`, `youtubeEmbedUrl`, `youtubeThumbnail`, `youtubeWatchUrl`, `YOUTUBE_ID_PATTERN` |
 
 De **types** zijn de bron, de zod-schema's staan ernaast als runtime-poort. Twee
 type-niveau-checks onderaan `blocks.ts` falen bij compileren zodra die twee uit

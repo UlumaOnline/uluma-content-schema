@@ -72,6 +72,10 @@ export function blockInlineTexts(block: ContentBlock): string[] {
         card.text,
         ...(card.conclusion ? [card.conclusion] : []),
       ]);
+    case "video":
+      // Net als bij `image`: het onderschrift wel, de titel niet. De titel is
+      // de naam van de speler, letterlijke tekst zonder opmaak, zoals `alt`.
+      return block.caption ? [block.caption] : [];
   }
 }
 
@@ -96,6 +100,11 @@ export function blockPlainTexts(block: ContentBlock): string[] {
       return block.label ? [block.label, block.text] : [block.text];
     case "stat":
       return [block.value, block.text, block.source];
+    case "video":
+      // De speeltijd van de video telt niet mee in de leestijd: dat zou een
+      // schatting worden waar niets onder ligt, want de duur staat niet in het
+      // blok. Alleen de woorden, net als bij `image`.
+      return block.caption ? [block.title, block.caption] : [block.title];
     case "cards":
       return [
         ...(block.label ? [block.label] : []),
