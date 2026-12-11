@@ -38,6 +38,7 @@ wilt geen twee zods in één bundel.
 | `slug.ts` | `slugify`, `isValidSlug`, `uniqueSlug`, `SLUG_PATTERN` |
 | `reading-time.ts` | `estimateReadingMinutes`, `countWords` |
 | `video.ts` | `parseYouTubeUrl`, `youtubeEmbedUrl`, `youtubeThumbnail`, `youtubeWatchUrl`, `YOUTUBE_ID_PATTERN` |
+| `skill.ts` | `zSkillStrict`, `zSkillPreview`, `skillFolderName`, `skillFileProblems`, `skillZip` |
 
 De **types** zijn de bron, de zod-schema's staan ernaast als runtime-poort. Twee
 type-niveau-checks onderaan `blocks.ts` falen bij compileren zodra die twee uit
@@ -185,6 +186,23 @@ De CTA-band staat boven de veelgestelde vragen, dus een site knipt het artikel
 vlak voor het eerste `faq`-blok. Sinds v1.8.0 heeft dat blok een eigen
 optionele `heading`, zodat de kop met de vragen meegaat zonder dat de site
 hoeft te raden of een los `heading`-blok erboven bij de vragen hoort.
+
+### De skill onderaan een artikel (v1.10.0)
+
+Nog een artikelveld dat een blok lijkt: `skill`, voor de weggevers op
+Instagram ("reageer met BRON"). Een prompt om te kopiëren, de inhoud van
+`SKILL.md` om te downloaden, en optioneel het trefwoord uit de post. De
+installatie-uitleg staat per site in de code.
+
+Wat afwijkt van de andere velden: **hij heeft een schakelaar.** In Uluma
+Systems staat een skill op live of niet. De view geeft hem alleen door als hij
+af is én live staat; `get_preview` geeft hem ook als hij nog verborgen is, met
+`live: false`. De voorbeeldlink van een artikel dat al online staat is zo de
+testlink van zijn skill, en er komt geen geheime URL op de site.
+
+De site bouwt de zip in de browser met `skillZip` (`<map>/SKILL.md`, de vorm
+die Claude bij uploaden wil), zodat de voorbeeldweergave hetzelfde bestand
+aanbiedt als de live pagina.
 
 ## Inline-opmaak
 

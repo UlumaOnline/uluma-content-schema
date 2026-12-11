@@ -12,6 +12,7 @@
 
 import { z } from "zod";
 import { zBlocks, zStrictBlock, zArticleImage, zStatFigureStrict } from "./blocks.js";
+import { zSkillStrict } from "./skill.js";
 import { SLUG_PATTERN } from "./slug.js";
 
 /** Categorielijst zoals `z.enum` hem wil: minstens één waarde. */
@@ -78,6 +79,13 @@ function commonFields(categories: CategoryList) {
         facts: z.boolean().optional(),
       })
       .optional(),
+    /**
+     * Een gratis skill onderaan het artikel: de prompt om te kopiëren, het
+     * SKILL.md-bestand om te downloaden. Zie `skill.ts`. De view geeft hem
+     * alleen door als hij af is én live staat, dus wat hier binnenkomt staat
+     * op de site.
+     */
+    skill: zSkillStrict.optional(),
     category: z.enum(categories),
     date: zIsoDate,
     readingMinutes: z.number().int().min(1).max(60),

@@ -23,6 +23,7 @@
 
 import { z } from "zod";
 import { zBlocks, zArticleImage, zStatFigure } from "./blocks.js";
+import { zSkillPreview } from "./skill.js";
 
 /** Accepteert null én undefined, levert altijd undefined of de waarde zelf. */
 function nullishText(max?: number) {
@@ -84,6 +85,9 @@ export const previewArticleSchema = z.object({
     })
     .nullish()
     .transform((value) => value ?? undefined),
+  // Ook als hij nog niet live staat: de voorbeeldlink ís de testlink. `live`
+  // zegt de site of hij er een "nog verborgen"-label bij moet zetten.
+  skill: zSkillPreview.nullish().transform((value) => value ?? undefined),
   metaTitle: nullishText(),
   category: nullishText(),
   location: nullishText(),

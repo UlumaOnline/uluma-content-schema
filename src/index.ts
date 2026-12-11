@@ -6,3 +6,4 @@ export * from "./reading-time.js";
 export * from "./article.js";
 export * from "./preview.js";
 export * from "./video.js";
+export * from "./skill.js";
