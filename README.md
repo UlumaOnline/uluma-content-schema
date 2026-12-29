@@ -38,7 +38,7 @@ wilt geen twee zods in één bundel.
 | `slug.ts` | `slugify`, `isValidSlug`, `uniqueSlug`, `SLUG_PATTERN` |
 | `reading-time.ts` | `estimateReadingMinutes`, `countWords` |
 | `video.ts` | `parseYouTubeUrl`, `youtubeEmbedUrl`, `youtubeThumbnail`, `youtubeWatchUrl`, `YOUTUBE_ID_PATTERN` |
-| `skill.ts` | `zSkillStrict`, `zSkillPreview`, `skillFolderName`, `skillFileProblems`, `skillZip` |
+| `skill.ts` | `zSkillStrict`, `zSkillPreview`, `skillFolderName`, `skillFileProblems`, `skillFilesProblems`, `skillZip`, `readSkillZip` |
 
 De **types** zijn de bron, de zod-schema's staan ernaast als runtime-poort. Twee
 type-niveau-checks onderaan `blocks.ts` falen bij compileren zodra die twee uit
@@ -203,6 +203,15 @@ testlink van zijn skill, en er komt geen geheime URL op de site.
 De site bouwt de zip in de browser met `skillZip` (`<map>/SKILL.md`, de vorm
 die Claude bij uploaden wil), zodat de voorbeeldweergave hetzelfde bestand
 aanbiedt als de live pagina.
+
+Sinds v1.11.0 kan een skill **extra bestanden** hebben: `files`, een lijst van
+`{ path, text }` naast `SKILL.md`. Alleen tekst, hooguit 20 bestanden.
+`skillZip` neemt ze als derde argument, en `readSkillZip` leest een
+kant-en-klare zip in voor de editor. De regels voor een pad staan in
+`skillFilesProblems` en nog eens in `skill_json` in Uluma Systems: verander je
+de ene, verander dan de andere, anders laat de view iets door waar de build op
+omvalt. Een site op een oudere versie gooit `files` weg en biedt dan een
+onvolledige zip aan, dus de site gaat vóór de editor.
 
 ## Inline-opmaak
 
